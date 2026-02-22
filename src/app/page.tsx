@@ -13,7 +13,7 @@ export default function Home() {
             src="/branding/logo.svg"
             alt="MR.NET-PRESS logo"
             className="mx-auto mb-14"
-            style={{ width: "300px", height: "auto" }}
+            style={{ width: "400px", height: "auto" }}
           />
 
           <h1 className="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight">
