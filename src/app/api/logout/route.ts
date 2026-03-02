@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 
 export async function POST() {
-  const res = NextResponse.json({ success: true });
+  const response = NextResponse.json({ success: true });
 
-  res.cookies.set("role", "", {
+  response.cookies.set("admin_session", "", {
     httpOnly: true,
+    expires: new Date(0),
     path: "/",
-    maxAge: 0,
   });
 
-  return res;
+  return response;
 }

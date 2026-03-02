@@ -22,23 +22,28 @@ model Devis {
   acceptedAt       DateTime?
   acceptedIp       String?
   conditionsVersion String?
-
+  quoteNumber   Int      @unique @default(autoincrement())
+  subtotal      Float?
+  tps           Float?
+  tvq           Float?
+  total         Float?
+  internalNotes String?
+  sentAt        DateTime?
 }
 model Job {
   id            Int      @id @default(autoincrement())
   devisId       Int      @unique
   devis         Devis    @relation(fields: [devisId], references: [id])
 
-
-
-technicienId Int?
-technicien   Technicien? @relation(fields: [technicienId], references: [id])
-
+  technicienId  Int?
+  technicien    Technicien? @relation(fields: [technicienId], references: [id])
 
   scheduledDate DateTime?
-  scheduledTime String?
-  status        String   @default("non_planifié")
+  startTime     String?
+  endTime       String?
+  durationMinutes Int?   // 👈 nouveau
 
+  status        String   @default("non_planifié")
   createdAt     DateTime @default(now())
 }
 

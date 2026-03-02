@@ -3,56 +3,41 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date();
+    const start = new Date();
+    start.setDate(today.getDate() - 6);
 
-    const devisTotal = await prisma.devis.count();
-    const devisEnAttente = await prisma.devis.count({
-      where: { status: "nouveau" },
-    });
-
-    const jobsTotal = await prisma.job.count();
-    const jobsPlanifies = await prisma.job.count({
-      where: { status: "planifié" },
-    });
-    const jobsEnCours = await prisma.job.count({
-      where: { status: "en_cours" },
-    });
-    const jobsTermines = await prisma.job.count({
-      where: { status: "terminé" },
+    const devis = await prisma.devis.findMany({
+      where: { createdAt: { gte: start } },
     });
 
-    const jobsToday = await prisma.job.count({
-      where: {
-        scheduledDate: {
-          gte: new Date(today),
-          lt: new Date(
-            new Date(today).getTime() + 86400000
-          ),
-        },
-      },
+    const jobs = await prisma.job.findMany({
+      where: { createdAt: { gte: start } },
     });
 
-    const techniciens = await prisma.technicien.findMany({
-      include: {
-        jobs: true,
-      },
+    const dataMap: any = {};
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date();
+      d.setDate(today.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      dataMap[key] = { date: key, devis: 0, jobs: 0 };
+    }
+
+    devis.forEach((d) => {
+      const key = d.createdAt.toISOString().slice(0, 10);
+      if (dataMap[key]) dataMap[key].devis++;
     });
 
-    const chargeTech = techniciens.map((t) => ({
-      name: t.name,
-      jobs: t.jobs.length,
-    }));
+    jobs.forEach((j) => {
+      const key = j.createdAt.toISOString().slice(0, 10);
+      if (dataMap[key]) dataMap[key].jobs++;
+    });
 
     return NextResponse.json({
-      devisTotal,
-      devisEnAttente,
-      jobsTotal,
-      jobsPlanifies,
-      jobsEnCours,
-      jobsTermines,
-      jobsToday,
-      chargeTech,
+      chartData: Object.values(dataMap).reverse(),
     });
+
   } catch (error) {
     console.error(error);
     return NextResponse.json(
@@ -61,4 +46,3 @@ export async function GET() {
     );
   }
 }
-

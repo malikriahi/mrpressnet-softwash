@@ -1,0 +1,8 @@
+-- AlterTable
+ALTER TABLE "Devis" ADD COLUMN     "internalNotes" TEXT,
+ADD COLUMN     "quoteNumber" SERIAL NOT NULL,
+ADD COLUMN     "sentAt" TIMESTAMP(3),
+ADD COLUMN     "subtotal" DOUBLE PRECISION,
+ADD COLUMN     "total" DOUBLE PRECISION,
+ADD COLUMN     "tps" DOUBLE PRECISION,
+ADD COLUMN     "tvq" DOUBLE PRECISION;

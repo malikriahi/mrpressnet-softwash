@@ -1,65 +1,49 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-/* =========================
-   GET - Récupérer tous les jobs
-========================= */
-export async function GET() {
+export async function POST(req: Request) {
   try {
-    const jobs = await prisma.job.findMany({
-      include: {
-        devis: true,
-        technicien: true,
-      },
-      orderBy: { createdAt: "desc" },
+    const { devisId } = await req.json();
+
+    const devis = await prisma.devis.findUnique({
+      where: { id: Number(devisId) },
+      include: { job: true },
     });
 
-    return NextResponse.json(jobs);
+    if (!devis) {
+      return NextResponse.json(
+        { error: "Devis introuvable" },
+        { status: 404 }
+      );
+    }
+
+    if (devis.status !== "accepté") {
+      return NextResponse.json(
+        { error: "Devis non accepté" },
+        { status: 400 }
+      );
+    }
+
+    if (devis.job) {
+      return NextResponse.json(
+        { error: "Job déjà créé" },
+        { status: 400 }
+      );
+    }
+
+    const job = await prisma.job.create({
+      data: {
+        devisId: devis.id,
+        status: "non_planifié",
+      },
+    });
+
+    return NextResponse.json(job);
   } catch (error) {
     console.error(error);
     return NextResponse.json(
-      { error: "Erreur récupération jobs" },
+      { error: "Erreur création job" },
       { status: 500 }
     );
-  }
-}
-
-/* =========================
-   PATCH - Mise à jour job
-========================= */
-export async function PATCH(req: Request) {
-  try {
-    const { id, status, scheduledDate, scheduledTime, technicienId } =
-      await req.json();
-
-    const updatedJob = await prisma.job.update({
-      where: { id: Number(id) },
-      data: {
-        status: status ?? undefined,
-        scheduledDate: scheduledDate
-          ? new Date(scheduledDate)
-          : undefined,
-        scheduledTime: scheduledTime ?? undefined,
-        technicienId:
-          technicienId !== undefined
-            ? Number(technicienId)
-            : undefined,
-      },
-    });
-
-    return NextResponse.json(updatedJob);
-  }
-
- catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { error: "Erreur mise à jour job" },
-      { status: 500 }
-    );
-
-if (technicienId !== undefined)
-  job.technicienId = technicienId;
-
-
   }
 }

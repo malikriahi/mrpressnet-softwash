@@ -1,100 +1,54 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+} from "recharts";
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<any>(null);
-
-  async function load() {
-    const res = await fetch("/api/dashboard");
-    const data = await res.json();
-    setStats(data);
-  }
+  const [data, setData] = useState<any[]>([]);
 
   useEffect(() => {
-    load();
+    fetch("/api/dashboard")
+      .then((res) => res.json())
+      .then((json) => setData(json.chartData));
   }, []);
-
-  if (!stats) return <div>Chargement...</div>;
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-8">
-        Dashboard
+        Performance 7 jours
       </h1>
 
-      {/* CARDS PRINCIPALES */}
-      <div className="grid grid-cols-4 gap-6 mb-10">
-        <StatCard
-          title="Devis total"
-          value={stats.devisTotal}
-        />
-        <StatCard
-          title="Devis en attente"
-          value={stats.devisEnAttente}
-        />
-        <StatCard
-          title="Jobs total"
-          value={stats.jobsTotal}
-        />
-        <StatCard
-          title="Jobs aujourd’hui"
-          value={stats.jobsToday}
-        />
-      </div>
-
-      {/* STATUT JOBS */}
-      <div className="grid grid-cols-3 gap-6 mb-10">
-        <StatCard
-          title="Planifiés"
-          value={stats.jobsPlanifies}
-        />
-        <StatCard
-          title="En cours"
-          value={stats.jobsEnCours}
-        />
-        <StatCard
-          title="Terminés"
-          value={stats.jobsTermines}
-        />
-      </div>
-
-      {/* CHARGE TECHNICIENS */}
       <div className="bg-white p-6 rounded shadow">
-        <h2 className="font-bold mb-4">
-          Charge par technicien
-        </h2>
+        <ResponsiveContainer width="100%" height={350}>
+          <LineChart data={data}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="date" />
+            <YAxis />
+            <Tooltip />
 
-        {stats.chargeTech.map((t: any) => (
-          <div
-            key={t.name}
-            className="flex justify-between border-b py-2"
-          >
-            <span>{t.name}</span>
-            <span className="font-semibold">
-              {t.jobs} job(s)
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+            <Line
+              type="monotone"
+              dataKey="devis"
+              stroke="#2563eb"
+              strokeWidth={3}
+            />
 
-function StatCard({
-  title,
-  value,
-}: {
-  title: string;
-  value: number;
-}) {
-  return (
-    <div className="bg-white p-6 rounded shadow">
-      <div className="text-gray-500 text-sm">
-        {title}
-      </div>
-      <div className="text-3xl font-bold mt-2">
-        {value}
+            <Line
+              type="monotone"
+              dataKey="jobs"
+              stroke="#16a34a"
+              strokeWidth={3}
+            />
+          </LineChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );

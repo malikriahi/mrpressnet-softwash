@@ -2,29 +2,25 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
-  try {
-    const jobs = await prisma.job.findMany({
-      include: {
-        devis: true,
-        technicien: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+  const jobs = await prisma.job.findMany({
+    include: {
+      devis: true,
+      technicien: true,
+    },
+  });
 
-    const techniciens = await prisma.technicien.findMany();
+  const events = jobs.map((job) => ({
+    id: job.id.toString(),
+    title: `${job.devis.name} ${
+      job.technicien ? `(${job.technicien.name})` : "(Non assigné)"
+    }`,
+    start: job.scheduledDate,
+    allDay: true,
+  }));
 
-    return NextResponse.json({
-      jobs,
-      techniciens,
-    });
-
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { error: "Erreur planning" },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json(events);
 }
+
+
+
+

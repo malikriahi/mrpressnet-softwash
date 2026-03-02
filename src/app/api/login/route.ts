@@ -16,10 +16,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const match = await bcrypt.compare(
-    password,
-    user.password
-  );
+  const match = await bcrypt.compare(password, user.password);
 
   if (!match) {
     return NextResponse.json(
@@ -28,5 +25,12 @@ export async function POST(req: Request) {
     );
   }
 
-  return NextResponse.json({ success: true });
+  const response = NextResponse.json({ success: true });
+
+  response.cookies.set("admin_session", user.id.toString(), {
+    httpOnly: true,
+    path: "/",
+  });
+
+  return response;
 }
