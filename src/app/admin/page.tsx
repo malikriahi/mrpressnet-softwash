@@ -1,55 +1,113 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts";
 
-export default function AdminDashboard() {
-  const [data, setData] = useState<any[]>([]);
+type Job = {
+id: number;
+status: string;
+client: {
+name: string;
+};
+estimate: {
+estimateNumber: string;
+};
+};
 
-  useEffect(() => {
-    fetch("/api/dashboard")
-      .then((res) => res.json())
-      .then((json) => setData(json.chartData));
-  }, []);
+export default function JobsPage() {
 
-  return (
-    <div>
-      <h1 className="text-2xl font-bold mb-8">
-        Performance 7 jours
-      </h1>
+const [jobs,setJobs] = useState<Job[]>([]);
+const [loading,setLoading] = useState(true);
 
-      <div className="bg-white p-6 rounded shadow">
-        <ResponsiveContainer width="100%" height={350}>
-          <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="date" />
-            <YAxis />
-            <Tooltip />
+async function load(){
 
-            <Line
-              type="monotone"
-              dataKey="devis"
-              stroke="#2563eb"
-              strokeWidth={3}
-            />
+const res = await fetch("/api/jobs",{
+  cache:"no-store"
+});
 
-            <Line
-              type="monotone"
-              dataKey="jobs"
-              stroke="#16a34a"
-              strokeWidth={3}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+const data = await res.json();
+
+setJobs(data);
+
+setLoading(false);
+
+}
+
+async function finishJob(id:number){
+
+await fetch("/api/jobs/finish",{
+
+  method:"POST",
+
+  headers:{
+    "Content-Type":"application/json"
+  },
+
+  body:JSON.stringify({
+    jobId:id
+  })
+
+});
+
+load();
+
+}
+
+useEffect(()=>{
+load();
+},[]);
+
+if(loading){
+return <div className="p-10">Chargement...</div>;
+}
+
+return(
+
+<div className="p-10 space-y-6">
+
+  <h1 className="text-3xl font-bold">
+    Jobs
+  </h1>
+
+  {jobs.length === 0 && (
+    <p>Aucun job.</p>
+  )}
+
+  {jobs.map(job => (
+
+    <div
+      key={job.id}
+      className="bg-white border shadow p-6 rounded space-y-3"
+    >
+
+      <div className="font-semibold">
+        {job.estimate.estimateNumber}
       </div>
+
+      <div>
+        Client : {job.client.name}
+      </div>
+
+      <div>
+        Status : {job.status}
+      </div>
+
+      {job.status === "planifié" && (
+
+        <button
+          onClick={()=>finishJob(job.id)}
+          className="bg-green-600 text-white px-4 py-2 rounded"
+        >
+          Job terminé
+        </button>
+
+      )}
+
     </div>
-  );
+
+  ))}
+
+</div>
+
+);
+
 }

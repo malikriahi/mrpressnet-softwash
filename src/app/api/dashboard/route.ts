@@ -7,12 +7,20 @@ export async function GET() {
     const start = new Date();
     start.setDate(today.getDate() - 6);
 
-    const devis = await prisma.devis.findMany({
-      where: { createdAt: { gte: start } },
+    const estimates = await prisma.estimate.findMany({
+      where: {
+        createdAt: {
+          gte: start,
+        },
+      },
     });
 
     const jobs = await prisma.job.findMany({
-      where: { createdAt: { gte: start } },
+      where: {
+        createdAt: {
+          gte: start,
+        },
+      },
     });
 
     const dataMap: any = {};
@@ -20,13 +28,19 @@ export async function GET() {
     for (let i = 0; i < 7; i++) {
       const d = new Date();
       d.setDate(today.getDate() - i);
+
       const key = d.toISOString().slice(0, 10);
-      dataMap[key] = { date: key, devis: 0, jobs: 0 };
+
+      dataMap[key] = {
+        date: key,
+        estimates: 0,
+        jobs: 0,
+      };
     }
 
-    devis.forEach((d) => {
-      const key = d.createdAt.toISOString().slice(0, 10);
-      if (dataMap[key]) dataMap[key].devis++;
+    estimates.forEach((e) => {
+      const key = e.createdAt.toISOString().slice(0, 10);
+      if (dataMap[key]) dataMap[key].estimates++;
     });
 
     jobs.forEach((j) => {
@@ -39,7 +53,8 @@ export async function GET() {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("DASHBOARD ERROR:", error);
+
     return NextResponse.json(
       { error: "Erreur dashboard" },
       { status: 500 }

@@ -1,0 +1,77 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+export async function GET() {
+  try {
+    const requests = await prisma.request.findMany({
+      include: { client: true },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return NextResponse.json(requests);
+  } catch (error) {
+    console.error("GET REQUEST ERROR:", error);
+    return NextResponse.json(
+      { error: "Erreur récupération requests" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const data = await request.json();
+
+    let client = await prisma.client.findFirst({
+      where: { email: data.email },
+    });
+
+    if (!client) {
+      client = await prisma.client.create({
+        data: {
+          name: data.name,
+          phone: data.phone,
+          email: data.email,
+          address: data.address,
+          postalCode: data.postalCode,
+        },
+      });
+    }
+
+    const newRequest = await prisma.request.create({
+      data: {
+        clientId: client.id,
+        description: data.message,
+        surfaces: data.surfaces || [],
+        status: "nouveau",
+      },
+    });
+
+    return NextResponse.json(newRequest);
+  } catch (error) {
+    console.error("POST REQUEST ERROR:", error);
+    return NextResponse.json(
+      { error: "Erreur création request" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const data = await request.json();
+
+    await prisma.request.update({
+      where: { id: data.id },
+      data: { status: "traité" },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("PATCH REQUEST ERROR:", error);
+    return NextResponse.json(
+      { error: "Erreur update request" },
+      { status: 500 }
+    );
+  }
+}

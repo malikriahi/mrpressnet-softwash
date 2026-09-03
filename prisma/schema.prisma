@@ -7,68 +7,135 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Devis {
-  id         Int      @id @default(autoincrement())
+model Client {
+  id         Int        @id @default(autoincrement())
   name       String
+  email      String     @unique
+  phone      String
   address    String
   postalCode String
-  phone      String?
-  email      String?
-  surfaces   String[]
-  message    String?
-  status     String   @default("nouveau")
-  createdAt  DateTime @default(now())
-  job        Job?
-  acceptedAt       DateTime?
-  acceptedIp       String?
-  conditionsVersion String?
-  quoteNumber   Int      @unique @default(autoincrement())
-  subtotal      Float?
-  tps           Float?
-  tvq           Float?
-  total         Float?
-  internalNotes String?
-  sentAt        DateTime?
-}
-model Job {
-  id            Int      @id @default(autoincrement())
-  devisId       Int      @unique
-  devis         Devis    @relation(fields: [devisId], references: [id])
 
-  technicienId  Int?
-  technicien    Technicien? @relation(fields: [technicienId], references: [id])
+  requests   Request[]
+  estimates  Estimate[]
+  invoices   Invoice[]
+  jobs       Job[]
+
+  createdAt  DateTime   @default(now())
+}
+
+model Request {
+  id          Int      @id @default(autoincrement())
+  clientId    Int
+  client      Client   @relation(fields: [clientId], references: [id])
+
+  description String?
+  surfaces    String[]
+  status      String   @default("nouveau")
+
+  estimates   Estimate[]
+
+  createdAt   DateTime @default(now())
+}
+
+model Estimate {
+  id             Int            @id @default(autoincrement())
+  estimateNumber String         @unique
+
+  clientId       Int
+  client         Client         @relation(fields: [clientId], references: [id])
+
+  requestId      Int?
+  request        Request?       @relation(fields: [requestId], references: [id])
+
+  status         String         @default("draft") // draft | sent | approved | rejected
+
+  subtotal       Float          @default(0)
+  tps            Float          @default(0)
+  tvq            Float          @default(0)
+  total          Float          @default(0)
+
+  items          EstimateItem[]
+  job            Job?
+
+  signature   String?
+
+  createdAt      DateTime       @default(now())
+}
+
+model EstimateItem {
+  id          Int      @id @default(autoincrement())
+  estimateId  Int
+  estimate    Estimate @relation(fields: [estimateId], references: [id])
+
+  description String
+  quantity    Float
+  unitPrice   Float
+  total       Float
+}
+
+model Job {
+  id          Int       @id @default(autoincrement())
+
+  estimateId  Int       @unique
+  estimate    Estimate  @relation(fields: [estimateId], references: [id])
+
+  clientId    Int
+  client      Client    @relation(fields: [clientId], references: [id])
+
+  technicienId Int?
+  technicien   Technicien? @relation(fields: [technicienId], references: [id])
 
   scheduledDate DateTime?
   startTime     String?
   endTime       String?
-  durationMinutes Int?   // 👈 nouveau
+  durationMinutes Int?
 
   status        String   @default("non_planifié")
+
+  invoice       Invoice?   // ← AJOUT ICI
+
+  reminder24Sent Boolean @default(false)
+  reminder1hSent Boolean @default(false)
+
   createdAt     DateTime @default(now())
+
+}
+
+model Invoice {
+  id          Int      @id @default(autoincrement())
+  invoiceNumber String @unique
+
+  clientId    Int
+  client      Client   @relation(fields: [clientId], references: [id])
+
+  jobId       Int      @unique
+  job         Job      @relation(fields: [jobId], references: [id])
+
+  subtotal    Float
+  tps         Float
+  tvq         Float
+  total       Float
+
+  status      String   @default("unpaid")
+
+  createdAt   DateTime @default(now())
 }
 
 model Technicien {
-  id    Int    @id @default(autoincrement())
-  name  String
-  email String? 
-  phone String?
-  userId Int?  @unique
-  user   User? @relation(fields: [userId], references: [id])
+  id        Int     @id @default(autoincrement())
+  name      String
+  email     String?
+  phone     String?
 
-  jobs  Job[]
+  jobs      Job[]
+
+  createdAt DateTime @default(now())
 }
-
-
-enum Role {
-  ADMIN
-  TECHNICIEN
-}
-
 model User {
-  id       Int    @id @default(autoincrement())
-  email    String @unique
-  password String
-  role     Role   @default(TECHNICIEN)
-
-  technicien Technicien?
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
 }

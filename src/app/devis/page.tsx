@@ -25,7 +25,7 @@ export default function DevisPage() {
     e.preventDefault();
     setLoading(true);
 
-    await fetch("/api/devis", {
+    await fetch("/api/request", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

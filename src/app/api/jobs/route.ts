@@ -1,49 +1,34 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-export async function POST(req: Request) {
-  try {
-    const { devisId } = await req.json();
+export async function GET(){
 
-    const devis = await prisma.devis.findUnique({
-      where: { id: Number(devisId) },
-      include: { job: true },
-    });
+try{
 
-    if (!devis) {
-      return NextResponse.json(
-        { error: "Devis introuvable" },
-        { status: 404 }
-      );
-    }
+const jobs = await prisma.job.findMany({
 
-    if (devis.status !== "accepté") {
-      return NextResponse.json(
-        { error: "Devis non accepté" },
-        { status: 400 }
-      );
-    }
+  include:{
+    client:true,
+    estimate:true
+  },
 
-    if (devis.job) {
-      return NextResponse.json(
-        { error: "Job déjà créé" },
-        { status: 400 }
-      );
-    }
-
-    const job = await prisma.job.create({
-      data: {
-        devisId: devis.id,
-        status: "non_planifié",
-      },
-    });
-
-    return NextResponse.json(job);
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { error: "Erreur création job" },
-      { status: 500 }
-    );
+  orderBy:{
+    createdAt:"desc"
   }
+
+});
+
+return NextResponse.json(jobs);
+
+}catch(error){
+
+console.error("GET JOBS ERROR:",error);
+
+return NextResponse.json(
+  {error:"Erreur récupération jobs"},
+  {status:500}
+);
+
+}
+
 }

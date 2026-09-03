@@ -23,11 +23,12 @@ export default function AdminLayout({
 
         <nav className="flex flex-col gap-3 mb-6">
           <a href="/admin">Dashboard</a>
-          <a href="/admin/devis">Devis</a>
+          <a href="/admin/requests">Requests</a>
+          <a href="/admin/estimates">Estimates</a>
+          <a href="/admin/invoices">Invoices</a>
           <a href="/admin/jobs">Jobs</a>
           <a href="/admin/techniciens">Techniciens</a>
-          <a href="/admin/planning">Planning</a>
-	  <a href="/admin/planning/semaine">Planning Semaine</a>
+          <a href="/admin/jobs/calendar">Planning</a>
         </nav>
 
         <button
